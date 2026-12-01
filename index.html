@@ -255,6 +255,7 @@ footer .links{display:flex;gap:9.8px;justify-content:center;margin:18px 0}
 .gate .btn{width:100%}
 .gate .skip{display:inline-block;margin-top:14px;padding:4px 8px;border:0;background:none;color:var(--mute);font-weight:600;font-size:11.5px;cursor:pointer;text-decoration:underline}
 .gate .skip:hover{color:var(--ink)}
+.gate .code{margin:14px 0;padding:14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font:800 26px var(--head);letter-spacing:.08em;color:var(--pearl)}
 body.gated{overflow:hidden}
 </style>
 </head>
@@ -512,18 +513,53 @@ function avatar(u){
   if(u.pic){const im=new Image();im.alt='';im.referrerPolicy='no-referrer';im.onerror=()=>{im.remove();letter()};im.src=u.pic;a.appendChild(im)}else letter();
   return a;
 }
-function loginBtn(cls){const a=mk('a','btn '+cls);a.href='/auth/login';a.innerHTML=MS_SVG;a.appendChild(mk('span',null,'Giriş yap'));return a}
-
-/* giriş ekranı: giriş yapılmadıysa siteye girince direkt gelir */
-const gateEl=mk('div','gate');gateEl.hidden=true;gateEl.setAttribute('role','dialog');gateEl.setAttribute('aria-modal','true');gateEl.setAttribute('aria-label','Giriş yap');
-(function(){
-  const box=mk('div','gbox');
-  const lg=mk('a','btn');lg.href='/auth/login';lg.innerHTML=MS_SVG;lg.appendChild(mk('span',null,'Microsoft ile giriş yap'));
+function loginBtn(cls){const a=mk('button','btn '+cls);a.type='button';a.innerHTML=MS_SVG;a.appendChild(mk('span',null,'Giriş yap'));a.onclick=startLogin;return a}
+let pollT=null;
+function stopPoll(){if(pollT){clearTimeout(pollT);pollT=null}}
+function gateBusy(code,url){
+  const box=gateEl.querySelector('.gbox');box.replaceChildren();
+  box.append(mk('h2',null,'Kodu gir'),mk('p',null,url+' adresine git ve şu kodu gir:'));
+  const cd=mk('div','code',code);box.appendChild(cd);
+  const cp=mk('button','btn ghost sm','Kodu kopyala');cp.type='button';
+  cp.onclick=()=>{try{navigator.clipboard.writeText(code)}catch{}toast('Kod kopyalandı')};
+  const st=mk('p',null,'Bekleniyor…');st.style.marginTop='14px';st.id='gateSt';
+  const bk=mk('button','skip','Vazgeç');bk.type='button';bk.onclick=()=>{stopPoll();showGate(!guest());gateInit()};
+  box.append(cp,st,bk);
+}
+function gateInit(){
+  const box=gateEl.querySelector('.gbox');box.replaceChildren();
+  const lg=mk('button','btn');lg.type='button';lg.innerHTML=MS_SVG;lg.appendChild(mk('span',null,'Microsoft ile giriş yap'));lg.onclick=startLogin;
   const sk=mk('button','skip','Şimdilik misafir olarak devam et');sk.type='button';
   sk.onclick=()=>{try{sessionStorage.setItem('eplay_misafir','1')}catch{}showGate(false)};
   box.append(mk('h2',null,'Eplay\'e hoş geldin'),mk('p',null,'Devam etmek için Microsoft (Xbox / Bedrock) hesabınla giriş yap.'),lg,mk('br'),sk);
-  gateEl.appendChild(box);document.body.appendChild(gateEl);
-})();
+}
+async function startLogin(){
+  showGate(true);
+  const box=gateEl.querySelector('.gbox');box.replaceChildren(mk('p',null,'Başlatılıyor…'));
+  try{
+    const r=await fetch('/auth/login',{method:'POST',credentials:'same-origin'});
+    if(!r.ok)throw 0;
+    const d=await r.json();
+    gateBusy(d.user_code,d.verification_uri);
+    poll(d.id,d.interval*1000);
+  }catch{toast('Giriş başlatılamadı, tekrar dene');gateInit()}
+}
+function poll(id,ms){
+  stopPoll();
+  pollT=setTimeout(async()=>{
+    try{
+      const r=await fetch('/auth/poll?id='+id,{credentials:'same-origin'});
+      const d=await r.json();
+      if(d.status==='ok'){stopPoll();showGate(false);try{sessionStorage.removeItem('eplay_misafir')}catch{};renderAcc(d.user);toast('Giriş başarılı, hoş geldin!')}
+      else if(d.status==='pending'){poll(id,ms)}
+      else{const m={xbox:'Bu Microsoft hesabında Xbox profili yok. Önce Minecraft Bedrock\'ta bir kez giriş yap',sure_doldu:'Kodun süresi doldu, tekrar dene',iptal:'Giriş iptal edildi'};toast(m[d.reason]||'Giriş başarısız, tekrar dene');gateInit()}
+    }catch{poll(id,ms)}
+  },ms);
+}
+
+/* giriş ekranı: giriş yapılmadıysa siteye girince direkt gelir */
+const gateEl=mk('div','gate');gateEl.hidden=true;gateEl.setAttribute('role','dialog');gateEl.setAttribute('aria-modal','true');gateEl.setAttribute('aria-label','Giriş yap');
+(function(){const box=mk('div','gbox');gateEl.appendChild(box);document.body.appendChild(gateEl);gateInit()})();
 function showGate(on){gateEl.hidden=!on;document.body.classList.toggle('gated',on)}
 function guest(){try{return sessionStorage.getItem('eplay_misafir')==='1'}catch{return false}}
 function renderAcc(u){
