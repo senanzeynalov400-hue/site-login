@@ -159,20 +159,30 @@ async function handleAuth(req, res, url) {
   return json(res, 404, { error: 'yok' });
 }
 
+function findIndex() {
+  const c = [path.join(PUBLIC, 'index.html'), path.join(__dirname, 'index.html')];
+  return c.find((f) => fs.existsSync(f));
+}
+
 function serveStatic(req, res, url) {
+  const idx = findIndex();
+  const sendIndex = () => {
+    if (!idx) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      return res.end('index.html bulunamadi. Dosya public/index.html yerinde olmali.');
+    }
+    fs.readFile(idx, (e, b) => {
+      if (e) { res.writeHead(500); return res.end('Okunamadi'); }
+      res.writeHead(200, { 'Content-Type': MIME['.html'] });
+      res.end(b);
+    });
+  };
   let rel = decodeURIComponent(url.pathname);
-  if (rel.endsWith('/')) rel += 'index.html';
+  if (rel === '/' || rel === '/index.html' || rel.endsWith('/')) return sendIndex();
   const file = path.normalize(path.join(PUBLIC, rel));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end('Yasak'); }
   fs.readFile(file, (err, buf) => {
-    if (err) {
-      // bilinmeyen adres: ana sayfaya dön
-      return fs.readFile(path.join(PUBLIC, 'index.html'), (e2, b2) => {
-        if (e2) { res.writeHead(404); return res.end('Bulunamadi'); }
-        res.writeHead(200, { 'Content-Type': MIME['.html'] });
-        res.end(b2);
-      });
-    }
+    if (err) return sendIndex();
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     res.end(buf);
   });
