@@ -257,6 +257,47 @@ footer .links{display:flex;gap:9.8px;justify-content:center;margin:18px 0}
 .gate .skip:hover{color:var(--ink)}
 .gate .code{margin:14px 0;padding:14px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);font:800 26px var(--head);letter-spacing:.08em;color:var(--pearl)}
 body.gated{overflow:hidden}
+
+/* elmas bakiyesi, günlük ödül, elmas market */
+.dbal{display:inline-flex;align-items:center;gap:6px;padding:5px 12px 5px 7px;border-radius:81.2px;border:1px solid rgba(75,232,240,.4);background:rgba(75,232,240,.1);font:800 12.3px var(--head);color:#bff8fb;transition:transform .3s,background-color .25s}
+.dbal[hidden]{display:none}
+.dbal:hover{background:rgba(75,232,240,.2)}
+.dbal i{width:20px;height:20px;display:block}
+.dbal.pop2{animation:dpop .6s cubic-bezier(.22,1,.36,1)}
+@keyframes dpop{30%{transform:scale(1.25)}100%{transform:none}}
+.rgt{gap:8px}
+.daily{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
+.dday{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 4px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center}
+.dday small{color:var(--mute);font:700 11px var(--body)}
+.dday i{width:34px;height:34px;display:block}
+.dday b{font:800 15px var(--head)}
+.dday.done{opacity:.55}
+.dday.done::after{content:"✓";position:absolute;top:6px;right:8px;color:var(--pearl);font:800 13px var(--head)}
+.dday.now{border-color:var(--pearl);background:linear-gradient(180deg,rgba(53,232,201,.14),var(--card));box-shadow:0 0 0 1px var(--pearl),0 14px 34px -14px var(--pearl);animation:nowp 2.2s ease-in-out infinite}
+@keyframes nowp{50%{transform:translateY(-3px)}}
+.dday.now.done{animation:none;opacity:.85}
+.dday.big{border-color:rgba(255,201,77,.5)}
+.dday.big b{color:var(--gold)}
+.dbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
+.dbar .btn{min-width:170px}
+.dbar .btn[disabled]{opacity:.5;cursor:default;transform:none;box-shadow:none}
+.dnote{color:var(--mute);font-size:12.5px}
+.dnote b{color:var(--ink);font-variant-numeric:tabular-nums}
+.loginbox{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--mute);text-align:center;display:grid;gap:14px;justify-items:center}
+.rinfo{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px}
+.rinfo .dbal{font-size:14px;padding:7px 16px 7px 9px}
+.rinfo .dbal i{width:26px;height:26px}
+.rank .pr{display:flex;align-items:center;flex-wrap:wrap;gap:2px 6px;font-size:17px}
+.rank .pr small{white-space:nowrap}
+.rank .pr i{width:22px;height:22px;display:block}
+.rank .pr s{color:var(--mute);font:500 12.3px var(--body)}
+.rank .btn{width:100%;margin-top:12px;gap:6px}
+.rank .btn i{width:16px;height:16px;display:block}
+.rank .btn.no{background:rgba(255,255,255,.07);color:var(--mute);border:1px solid var(--line)}
+.rank .btn[disabled]{opacity:.6;cursor:default;transform:none;box-shadow:none}
+.rank.cur{border-color:var(--c);box-shadow:0 14px 34px -18px var(--c)}
+.rank .cb{position:absolute;top:12px;right:12px;padding:2px 9px;border-radius:81.2px;background:var(--c);color:#0c0a1d;font:800 11px var(--body)}
+@media(max-width:700px){.daily{grid-template-columns:repeat(4,1fr)}.dday.big{grid-column:span 2}}
 </style>
 </head>
 <body>
@@ -266,10 +307,11 @@ body.gated{overflow:hidden}
   <div class="lft"><button class="burger" id="burger" aria-label="Menüyü aç" aria-expanded="false"><span></span><span></span><span></span></button><a href="#top" class="logo"><i data-icon="ender_eye"></i>Eplay</a></div>
   <ul>
     <li><a href="#indir">İndir</a></li>
+    <li><a href="#odul">Günlük Ödül</a></li>
     <li><a href="#rutbe">Rütbeler</a></li>
     <li><a href="#kasa">Kasa Market</a></li>
   </ul>
-  <div class="rgt"><div class="acc" id="acc"></div><a class="btn sm" href="#indir"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Oyunu İndir</a></div>
+  <div class="rgt"><a class="dbal" id="bal" href="#rutbe" hidden><i data-icon="diamond"></i><span>0</span></a><div class="acc" id="acc"></div><a class="btn sm" href="#indir"><svg class="bi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Oyunu İndir</a></div>
 </nav>
 
 <header class="hero" id="top">
@@ -342,8 +384,14 @@ body.gated{overflow:hidden}
   </div>
 </section>
 
+<section class="blk" id="odul">
+  <div class="head"><h2>Günlük ödül</h2><p>Her gün gir, ödülünü al. Üst üste girdikçe ödül büyür, 7. gün en büyük ödül. Elmasların hesabına kaydedilir.</p></div>
+  <div id="daily"></div>
+</section>
+
 <section class="blk" id="rutbe">
-  <div class="head"><h2>Rütbeler</h2><p>Yükseldikçe daha fazla ayrıcalık. Rütbeler henüz satışta değil.</p></div>
+  <div class="head"><h2>Rütbeler</h2><p>Günlük ödülden kazandığın elmaslarla al. Üst rütbeye geçerken eski rütbenin fiyatı düşülür.</p></div>
+  <div class="rinfo" id="rinfo"></div>
   <div class="ranks" id="ranks"></div>
 </section>
 
@@ -381,6 +429,7 @@ body.gated{overflow:hidden}
   <a href="#top"><i data-icon="ender_eye"></i>Ana sayfa</a>
   <a href="#indir"><i data-icon="chest_minecart"></i>Oyunu indir</a>
   <a href="#katil"><i data-icon="name_tag"></i>Nasıl katılırım</a>
+  <a href="#odul"><i data-icon="diamond"></i>Günlük ödül</a>
   <a href="#rutbe"><i data-icon="netherite_helmet"></i>Rütbeler</a>
   <a href="#kasa"><i data-icon="chest_minecart"></i>Kasa market</a>
   <a href="#sss"><i data-icon="writable_book"></i>Sık sorulanlar</a>
@@ -427,11 +476,17 @@ function sprite(name,col){
   return `<svg class="ic" viewBox="0 0 ${g.length} ${g.length}" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`;
 }
 function fbFace(img){img.outerHTML=sprite('head')}
+const ICON2=n=>`https://cdn.jsdelivr.net/gh/PrismarineJS/minecraft-assets@master/data/1.20.2/${n.startsWith('b:')?'blocks/'+n.slice(2):'items/'+n}.png`;
+/* internet yoksa Minecraft elmasına benzeyen 16x16 çizim */
+const DIA=["................","................","....oooooooo....","...olllmmmmdo...","..olllmmmmmddo..",".olllmmmmmmmddo.",".ollmmmmmmmmddo.",".oommmmmmmmmdoo.","..odmmmmmmmddo..","...odmmmmmddo...","....odmmmddo....",".....odmmdo.....","......oddo......",".......oo.......","................","................"];
+function diaSprite(){let r='';const C={o:'#0b4f58',d:'#1f9fa8',m:'#3fe6d0',l:'#c9fff6'};DIA.forEach((row,y)=>[...row].forEach((ch,x)=>{if(ch!=='.')r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="${C[ch]}"/>`}));return `<svg class="ic" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">${r}</svg>`}
 function hydrate(){
   document.querySelectorAll('[data-icon]:not([data-done])').forEach(el=>{
     el.dataset.done=1;
     const img=new Image();img.className='ic';img.alt='';
-    const n=el.dataset.icon;img.onerror=()=>{if('nofb' in el.dataset)img.remove();else el.innerHTML=sprite(n,el.dataset.color)};
+    const n=el.dataset.icon;img.onerror=()=>{
+      if(!img.dataset.t){img.dataset.t=1;img.src=ICON2(n);return}
+      if('nofb' in el.dataset)img.remove();else el.innerHTML=n==='diamond'?diaSprite():sprite(n,el.dataset.color)};
     el.appendChild(img);img.src=ICON(n);
   });
 }
@@ -439,13 +494,6 @@ const fmt=n=>n.toLocaleString('tr-TR');
 const icon=(n,c='')=>`<i class="${c}" data-icon="${n}"></i>`;
 const face=n=>`<img class="ic" style="image-rendering:auto" src="${HEAD(n)}" alt="${n}" onerror="fbFace(this)">`;
 
-const ranks=[
- ['Gezgin','#8fa8ff','leather_boots',['2 ev hakkı','Renkli sohbet'],'49'],
- ['Savaşçı','#35e8c9','iron_sword',['5 ev hakkı','Savaşçı kiti','Özel etiket'],'99'],
- ['Efsane','#b85cff','shield',['10 ev hakkı','Spawn\'da uçuş','Haftalık kasa'],'199'],
- ['Ender Lordu','#ffc94d','netherite_helmet',['Sınırsız ev','Tüm ayrıcalıklar','Özel parçacıklar'],'349']
-];
-$('#ranks').innerHTML=ranks.map(r=>`<div class="rank" style="--c:${r[1]}"><div class="ri">${icon(r[2])}</div><h3>${r[0]}</h3><ul>${r[3].map(x=>`<li><i class="bi" data-icon="emerald"></i>${x}</li>`).join('')}</ul><div class="pr">${r[4]} TL <small>tek seferlik</small></div></div>`).join('');
 
 /* kasa anahtarları: taç üstlü kraliyet anahtarı. Kendi resmini kullanmak istersen URL'yi buraya yaz */
 const KEY_IMG={gold:'',criminal:'',prime:''};
@@ -564,6 +612,7 @@ function showGate(on){gateEl.hidden=!on;document.body.classList.toggle('gated',o
 function guest(){try{return sessionStorage.getItem('eplay_misafir')==='1'}catch{return false}}
 function renderAcc(u){
   const acc=$('#acc'),dacc=$('#dacc');acc.replaceChildren();dacc.replaceChildren();acc.classList.remove('open');
+  if(u)loadState();else{ST=null;renderGame()}
   showGate(!u&&!guest());
   if(!u){acc.appendChild(loginBtn('sm ghost'));dacc.appendChild(loginBtn('ghost'));return}
   const chip=mk('button','chip');chip.type='button';chip.setAttribute('aria-label','Hesap menüsü: '+u.name);chip.setAttribute('aria-haspopup','true');
@@ -577,6 +626,92 @@ function renderAcc(u){
   const dout=mk('button','btn ghost sm','Çıkış yap');dout.type='button';dout.style.marginTop='8px';dout.onclick=logout;
   dacc.append(d,dout);
 }
+
+/* elmaslar, günlük ödül, market (hesaba kayıtlı, sunucuda tutulur) */
+let ST=null;
+async function api(p,body){
+  try{
+    const r=await fetch(p,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    let d=null;try{d=await r.json()}catch{}
+    return {ok:r.ok,status:r.status,data:d||{}};
+  }catch{return {ok:false,status:0,data:{}}}
+}
+async function loadState(){const r=await api('/api/state');ST=r.ok?r.data:null;renderGame()}
+function setState(s){ST=s;renderGame()}
+function loginBox(txt){const b=mk('div','loginbox');b.append(mk('span',null,txt),loginBtn(''));return b}
+function renderBal(){
+  const b=$('#bal');if(!ST){b.hidden=true;return}
+  const el=b.querySelector('span'),old=+el.dataset.v||0;el.dataset.v=ST.diamonds;
+  b.hidden=false;hydrate();
+  if(old!==ST.diamonds){const t0=performance.now(),a=old,z=ST.diamonds;(function f(t){const k=Math.min(1,(t-t0)/600);el.textContent=fmt(Math.round(a+(z-a)*k));if(k<1)requestAnimationFrame(f)})(t0);b.classList.remove('pop2');void b.offsetWidth;b.classList.add('pop2')}
+  else el.textContent=fmt(z);
+}
+let dtimer=null;
+function fmtLeft(ms){ms=Math.max(0,ms);const s=Math.floor(ms/1000),h=String(Math.floor(s/3600)).padStart(2,'0'),m=String(Math.floor(s%3600/60)).padStart(2,'0'),c=String(s%60).padStart(2,'0');return h+':'+m+':'+c}
+function renderDaily(){
+  const box=$('#daily');box.replaceChildren();clearInterval(dtimer);
+  if(!ST){box.appendChild(loginBox('Günlük ödülü almak için giriş yap'));return}
+  const d=ST.daily,grid=mk('div','daily');
+  d.rewards.forEach((n,i)=>{
+    const day=i+1,c=mk('div','dday'+(day<d.day||(day===d.day&&d.claimedToday)?' done':'')+(day===d.day?' now':'')+(day===7?' big':''));
+    c.innerHTML=`<small>${day}. gün</small>${icon('diamond')}<b>+${n}</b>`;grid.appendChild(c);
+  });
+  const bar=mk('div','dbar'),btn=mk('button','btn');btn.type='button';
+  btn.innerHTML=icon('diamond','bi')+'<span></span>';
+  const note=mk('div','dnote');
+  if(d.claimedToday){btn.disabled=true;btn.lastChild.textContent='Bugün alındı'}
+  else{btn.lastChild.textContent='Ödülü al (+'+d.rewards[d.day-1]+')'}
+  btn.onclick=async()=>{
+    btn.disabled=true;
+    const r=await api('/api/daily/claim',{});
+    if(r.ok){setState(r.data.state);toast('+'+r.data.gained+' elmas hesabına eklendi!')}
+    else if(r.status===401){toast('Önce giriş yap');renderAcc(null)}
+    else{if(r.data.state)setState(r.data.state);else btn.disabled=false;toast(r.data.error==='bugun_alindi'?'Bugünkü ödülü zaten aldın':'Bir hata oldu, tekrar dene')}
+  };
+  const tick=()=>{const left=d.resetAt-Date.now();if(left<=0){clearInterval(dtimer);loadState();return}
+    note.innerHTML=d.claimedToday?`Sonraki ödüle <b>${fmtLeft(left)}</b> kaldı`:(d.streak>0?`Seri: <b>${d.streak} gün</b>. Bugün almazsan seri başa döner`:'Her gün girip al, seri büyüdükçe ödül artar')};
+  tick();dtimer=setInterval(tick,1000);
+  bar.append(btn,note);box.append(grid,bar);hydrate();
+}
+const RK=[
+ ['vip','VIP','#4ade80','leather_boots',['2 ev hakkı','Renkli sohbet','[VIP] etiketi'],1000],
+ ['vip_plus','VIP+','#35e8c9','iron_sword',['5 ev hakkı','VIP kiti','Özel etiket'],2500],
+ ['mvp','MVP','#b85cff','shield',['10 ev hakkı','Spawn\'da uçuş','Haftalık kasa'],6000],
+ ['mvp_plus','MVP+','#ffc94d','netherite_helmet',['Sınırsız ev','Tüm ayrıcalıklar','Özel parçacıklar'],15000]
+];
+function renderRanks(){
+  const box=$('#ranks'),info=$('#rinfo');box.replaceChildren();info.replaceChildren();
+  const price=r=>{const x=ST&&ST.ranks.find(k=>k.id===r[0]);return x?x.price:r[5]};
+  const cur=ST?RK.findIndex(r=>r[0]===ST.rank):-1;
+  if(ST){
+    const bal=mk('div','dbal');bal.innerHTML=icon('diamond')+'<span>'+fmt(ST.diamonds)+' elmas</span>';
+    info.append(bal,mk('span','dnote',cur>=0?'Rütben: '+RK[cur][1]:'Henüz rütben yok'));
+  }else info.appendChild(mk('span','dnote','Rütbe almak için giriş yap'));
+  RK.forEach((r,i)=>{
+    const full=price(r),cost=full-(cur>=0?price(RK[cur]):0),c=mk('div','rank'+(i===cur?' cur':''));
+    c.style.setProperty('--c',r[2]);
+    c.innerHTML=(i===cur?'<span class="cb">Rütben</span>':'')+`<div class="ri">${icon(r[3])}</div><h3>${r[1]}</h3><ul>${r[4].map(x=>`<li><i class="bi" data-icon="emerald"></i>${x}</li>`).join('')}</ul><div class="pr">${icon('diamond')}${i>cur&&cur>=0?`<s>${fmt(full)}</s>`:''}<span>${fmt(i>cur?cost:full)}</span><small>elmas</small></div>`;
+    const b=mk('button','btn');b.type='button';
+    if(!ST){b.textContent='Giriş yap';b.onclick=startLogin}
+    else if(i<=cur){b.textContent=i===cur?'Rütben':'Alındı';b.disabled=true}
+    else{
+      const poor=ST.diamonds<cost;if(poor)b.classList.add('no');
+      b.innerHTML=icon('diamond')+'<span>'+(cur>=0?'Yükselt':'Satın al')+'</span>';
+      b.onclick=async()=>{
+        if(poor){toast('Yeterli elmasın yok ('+fmt(cost-ST.diamonds)+' eksik)');return}
+        if(!confirm(r[1]+' rütbesi için '+fmt(cost)+' elmas harcansın mı?'))return;
+        b.disabled=true;
+        const q=await api('/api/rank/buy',{id:r[0]});
+        if(q.ok){setState(q.data.state);toast('Tebrikler, artık '+q.data.bought+'!')}
+        else{if(q.data.state)setState(q.data.state);else b.disabled=false;toast(q.data.error==='yetersiz'?'Yeterli elmasın yok':q.data.error==='zaten_var'?'Bu rütbeye zaten sahipsin':'Bir hata oldu, tekrar dene')}
+      };
+    }
+    c.appendChild(b);box.appendChild(c);
+  });
+  hydrate();
+}
+function renderGame(){renderBal();renderDaily();renderRanks()}
+renderRanks();
 async function logout(){try{await fetch('/auth/logout',{method:'POST',credentials:'same-origin'})}catch{}renderAcc(null);menu(false);toast('Çıkış yapıldı')}
 document.addEventListener('click',e=>{if(!e.target.closest('#acc'))$('#acc').classList.remove('open')});
 addEventListener('keydown',e=>{if(e.key==='Escape')$('#acc').classList.remove('open')});

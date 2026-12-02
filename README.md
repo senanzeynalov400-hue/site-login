@@ -23,3 +23,11 @@ Redirect URI ile BASE_URL aynı adresten olmalı.
 ## Yerelde deneme
 `MS_CLIENT_ID=... MS_CLIENT_SECRET=... node server.js` -> http://localhost:3000
 (Yerelde redirect URI olarak `http://localhost:3000/auth/callback` de ekle.)
+
+## Kayıtlı hesaplar, günlük ödül, elmasla rütbe
+- Siteye Microsoft/Xbox ile giren her hesap (XUID ile) ilk girişte otomatik kaydedilir. Elmaslar, seri ve aldığı ürünler hesapta tutulur; aynı hesapla her cihazdan aynı bakiye görünür.
+- Veri `DATA_DIR/accounts.json` dosyasında durur (varsayılan `./data`). **Render'da disk her deploy'da silinir**: Render'da bir *Disk* bağla (ör. `/var/data`) ve `DATA_DIR=/var/data` yaz, yoksa hesaplar sıfırlanır.
+- `SESSION_SECRET` mutlaka uzun rastgele bir değer olmalı. Tahmin edilirse çerez taklit edilip elmas kazanılabilir.
+- Günlük ödül: 7 günlük döngü, Türkiye saatine göre günde bir kez. Ödüller `server.js` içindeki `DAILY_REWARDS` listesinde.
+- Rütbeler (VIP, VIP+, MVP, MVP+) elmasla alınır. Fiyatlar `server.js` içindeki `RANKS` listesinde (sitedeki kartların yazısı/ayrıcalıkları ise `index.html` içindeki `RK` listesinde). Üst rütbeye geçerken eski rütbenin fiyatı düşülür.
+- Rütbe şimdilik hesaba kaydedilir; oyunda uygulayan sistem ayrıca bağlanmalı.
